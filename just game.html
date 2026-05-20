@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Influencer Marketing Decision Challenge</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-main: #ffffff;
+            --text-dark: #131313;
+            --primary-blue: #004080; /* Premium Business Blue */
+            --gray-dark: #4d4d4e;
+            --gray-light: #c8c8c9;
+            --bg-card: #f8f9fa;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+        body { 
+            background-color: #f0f2f5; 
+            margin: 0; 
+            padding: 0; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            color: var(--text-dark);
+            overflow: hidden;
+        }
+        
+        .game-window {
+            width: 100%;
+            max-width: 1050px;
+            height: 650px;
+            background-color: var(--bg-main);
+            border: 3px solid var(--primary-blue);
+            position: relative;
+            overflow: hidden;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+
+        .top-navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--primary-blue);
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+        .stage-indicator { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: var(--primary-blue); }
+        .live-score { font-size: 16px; font-weight: 700; border: 2px solid var(--primary-blue); padding: 5px 15px; color: var(--primary-blue); letter-spacing: 1px; }
+
+        .game-screen { display: none; flex-direction: column; height: 100%; justify-content: center; }
+        .game-screen.active { display: flex; }
+
+        h1 { font-size: 40px; font-weight: 700; letter-spacing: -1px; margin: 0 0 15px 0; line-height: 1.1; color: var(--text-dark); }
+        h1 span { color: var(--primary-blue); }
+        .intro-text { font-size: 16px; color: var(--gray-dark); margin-bottom: 35px; line-height: 1.6; max-width: 780px; }
+        
+        .action-btn {
+            background-color: var(--primary-blue); color: #ffffff; border: none; 
+            padding: 15px 35px; font-size: 15px; font-weight: 700; cursor: pointer;
+            text-transform: uppercase; letter-spacing: 1px; width: fit-content;
+            transition: all 0.2s;
+        }
+        .action-btn:hover { background-color: var(--text-dark); transform: translateY(-1px); }
+
+        .main-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 40px; align-items: stretch; }
+        
+        .product-panel {
+            border: 1px solid var(--gray-light); padding: 30px;
+            display: flex; flex-direction: column; justify-content: center;
+            background-color: var(--bg-card);
+            border-left: 6px solid var(--primary-blue);
+            position: relative;
+        }
+        
+        /* 題目專屬的大圖示樣式 */
+        .product-icon-wrapper {
+            font-size: 45px;
+            color: var(--primary-blue);
+            margin-bottom: 15px;
+        }
+
+        .product-category { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 8px; color: var(--primary-blue); }
+        .product-title { font-size: 30px; font-weight: 700; margin: 0 0 15px 0; letter-spacing: -0.5px; color: var(--text-dark); }
+        .product-body { font-size: 15px; color: var(--gray-dark); line-height: 1.6; margin: 0; }
+
+        .choices-panel { display: flex; flex-direction: column; gap: 15px; justify-content: center; }
+        .choice-row {
+            background: #ffffff; border: 2px solid var(--gray-light); padding: 20px;
+            display: flex; align-items: center; gap: 20px; cursor: pointer; text-align: left;
+            transition: all 0.2s; width: 100%;
+        }
+        .choice-row:hover { border-color: var(--primary-blue); background: #f4f7fa; }
+        .choice-mark { font-size: 24px; color: var(--primary-blue); width: 35px; text-align: center; }
+        .choice-detail h4 { margin: 0 0 5px 0; font-size: 16px; font-weight: 700; color: var(--text-dark); }
+        .choice-detail p { margin: 0; font-size: 13px; color: var(--gray-dark); line-height: 1.4; }
+
+        .popup-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(19, 19, 19, 0.95); color: #ffffff; display: none;
+            flex-direction: column; justify-content: center; align-items: center; padding: 40px; text-align: center;
+            z-index: 100;
+        }
+        .popup-status { font-size: 12px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 15px; color: var(--gray-light); }
+        .popup-heading { font-size: 36px; font-weight: 700; margin: 0 0 15px 0; }
+        .popup-desc { font-size: 16px; max-width: 700px; line-height: 1.6; margin-bottom: 35px; color: #dbdbdb; }
+        .popup-btn { background: var(--primary-blue); color: #ffffff; border: none; padding: 15px 40px; font-size: 15px; font-weight: 700; cursor: pointer; letter-spacing: 1px; }
+        .popup-btn:hover { background: #ffffff; color: var(--text-dark); }
+
+        /* 灑花特殊動畫 CSS */
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            z-index: 999;
+            top: -10px;
+            border-radius: 2px;
+            animation: fall linear forwards;
+        }
+        @keyframes fall {
+            to {
+                transform: translateY(670px) rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-window" id="gameWindow">
+    <div class="top-navbar" id="topNavbar" style="display: none;">
+        <div class="stage-indicator" id="stageTitle">STAGE 01: ICEBREAKER</div>
+        <div class="live-score">CURRENT SCORE: <span id="scoreNum">0</span> / 100</div>
+    </div>
+
+    <div class="game-screen active" id="screen-intro">
+        <div class="stage-indicator" style="margin-bottom: 10px;">Interactive Classroom Session</div>
+        <h1>Smile Intensity & Product Congruence<br><span>The CMO Challenge</span></h1>
+        <p class="intro-text">
+            Welcome to the interactive simulator. We will test your marketing intuition regarding "Emotional Congruence." Should an influencer use a <b>Broad Smile</b> or a <b>Slight Smile</b> when endorsing different types of products to maximize purchase intent? Try to achieve a perfect score of 100!
+        </p>
+        <button class="action-btn" onclick="startSession()">Start Icebreaker Game <i class="fa-solid fa-arrow-right" style="margin-left: 10px;"></i></button>
+    </div>
+
+    <div class="game-screen" id="screen-board">
+        <div class="main-grid">
+            <div class="product-panel">
+                <div class="product-icon-wrapper" id="pIcon"><i class="fa-solid fa-umbrella-beach"></i></div>
+                <div class="product-category" id="pType">HEDONIC PRODUCT</div>
+                <h2 class="product-title" id="pName">Luxury Aurora Resort</h2>
+                <p class="product-body" id="pDesc">Featuring craft cocktails, infinity pools, and once-in-a-lifetime Northern Lights viewing. Focused on emotional pleasure, enjoyment, and experiential vibes.</p>
+            </div>
+            <div class="choices-panel">
+                <button class="choice-row" onclick="submitChoice('A')">
+                    <div class="choice-mark"><i class="fa-regular fa-face-grin-wide"></i></div>
+                    <div class="choice-detail">
+                        <h4>[Plan A] Broad Smile (100% Intensity)</h4>
+                        <p>Showing full teeth, eyes smiling warmly. High emotional energy and warmth expression.</p>
+                    </div>
+                </button>
+                <button class="choice-row" onclick="submitChoice('B')">
+                    <div class="choice-mark"><i class="fa-regular fa-face-smile"></i></div>
+                    <div class="choice-detail">
+                        <h4>[Plan B] Slight Smile (20% Intensity)</h4>
+                        <p>Muted lips, poised expression. High competence, poise, and professional posture.</p>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="game-screen" id="screen-conclusion">
+        <div class="stage-indicator" style="margin-bottom: 10px;">SIMULATION COMPLETE</div>
+        <h1 id="endHeading">Campaign Performance Review</h1>
+        <p class="intro-text" id="endSummary">You have completed all real-world influencer placement scenarios.</p>
+        <div style="font-size: 18px; font-weight: 700; margin-bottom: 35px; text-transform: uppercase; letter-spacing: 1px;">
+            Final Campaign Score: <span id="finalScoreNum" style="font-size: 38px; border-bottom: 4px solid var(--primary-blue); padding-bottom: 3px; color: var(--primary-blue);">0</span> / 100
+        </div>
+        <button class="action-btn" onclick="restartSession()"><i class="fa-solid fa-rotate-right" style="margin-right: 10px;"></i> Restart Match</button>
+    </div>
+
+    <div class="popup-overlay" id="popupOverlay">
+        <div class="popup-status" id="popupStatus">MARKET FEEDBACK</div>
+        <div class="popup-heading" id="popupResultTitle">Decision Success</div>
+        <div class="popup-desc" id="popupExplanation">Loading empirical evidence...</div>
+        <button class="popup-btn" onclick="advanceNext()">Next Scenario <i class="fa-solid fa-arrow-right" style="margin-left: 10px;"></i></button>
+    </div>
+</div>
+
+<script>
+    // Data bank containing corresponding FontAwesome icons for each question
+    const dataBank = [
+        {
+            stage: "STAGE 01: ICEBREAKER",
+            icon: '<i class="fa-solid fa-umbrella-beach"></i>', // Beach Umbrella Icon for Hedonic Hotel
+            category: "HEDONIC PRODUCT (享樂型)",
+            name: "Waikiki Bliss Luxury Resort",
+            desc: "Campaign Goal: Promoting romantic sunset beaches, premium tropical mixology, and vibrant pool parties. The brand aims to maximize consumers' experiential pleasure, fun, and emotional resonance.",
+            answer: "A",
+            points: 30,
+            explanation: "Correct! (+30 Points) Hedonic consumption thrives on 'Emotional Contagion'. A broad smile successfully transfers high-intensity positive affect from the influencer to consumers, directly driving purchase intent."
+        },
+        {
+            stage: "STAGE 02: ICEBREAKER",
+            icon: '<i class="fa-solid fa-shield-halved"></i>', // Encrypted Shield Icon for Tech Utility
+            category: "UTILITARIAN PRODUCT (實用型)",
+            name: "Military-Grade Hard Drive BlackBox",
+            desc: "Campaign Goal: Highlighting 99.9% hacker prevention, automatic hardware encryption, and heavy durability for corporate executives backing up sensitive contracts. Emphasizing absolute functionality and utility.",
+            answer: "B",
+            points: 30,
+            explanation: "Correct! (+30 Points) Utilitarian products require high 'Competence & Trust'. A broad, ecstatic laugh creates 'Cognitive Friction' because it feels overly commercial or forced. A slight smile establishes superior professional poise."
+        },
+        {
+            stage: "STAGE 03: FINAL REVIEW",
+            icon: '<i class="fa-solid fa-chart-pie"></i>', // Finance Chart Icon for Accounting SaaS
+            category: "UTILITARIAN PRODUCT (實用型)",
+            name: "AI-Powered Enterprise Tax Filing SaaS",
+            desc: "Final CMO Dilemma: Your firm is launching a complex, rational tax filing automation software. Based on Debbie's research presentation regarding the 2x2 matrix, which influencer expression should you approve?",
+            answer: "B",
+            points: 40,
+            explanation: "Excellent! (+40 Points) Financial tech is purely utilitarian. Forcing an influencer to laugh broadly triggers cognitive conflict, undermining trust. A natural 'Slight Smile' minimizes cognitive friction and yields the highest campaign conversion!"
+        }
+    ];
+
+    let currentStep = 0;
+    let currentScore = 0;
+    let confettiInterval;
+
+    function startSession() {
+        document.getElementById('screen-intro').classList.remove('active');
+        document.getElementById('screen-board').classList.add('active');
+        document.getElementById('topNavbar').style.display = 'flex';
+        renderStep();
+    }
+
+    function renderStep() {
+        const stepData = dataBank[currentStep];
+        document.getElementById('stageTitle').innerText = `${stepData.stage} (${currentStep + 1}/${dataBank.length})`;
+        document.getElementById('pIcon').innerHTML = stepData.icon; // Render the dynamic question icon
+        document.getElementById('pType').innerText = stepData.category;
+        document.getElementById('pName').innerText = stepData.name;
+        document.getElementById('pDesc').innerText = stepData.desc;
+    }
+
+    function submitChoice(userChoice) {
+        const stepData = dataBank[currentStep];
+        const overlay = document.getElementById('popupOverlay');
+        const resTitle = document.getElementById('popupResultTitle');
+        const resExp = document.getElementById('popupExplanation');
+
+        if (userChoice === stepData.answer) {
+            currentScore += stepData.points;
+            resTitle.innerText = "✦ High Congruence: Success! ✦";
+            resTitle.style.color = "#11CAA0";
+        } else {
+            resTitle.innerText = "✕ Cognitive Friction: Misalignment ✕";
+            resTitle.style.color = "#E74C3C";
+        }
+
+        document.getElementById('scoreNum').innerText = currentScore;
+        resExp.innerText = stepData.explanation;
+        overlay.style.display = 'flex';
+    }
+
+    function advanceNext() {
+        document.getElementById('popupOverlay').style.display = 'none';
+        currentStep++;
+        if (currentStep < dataBank.length) {
+            renderStep();
+        } else {
+            finishSession();
+        }
+    }
+
+    function finishSession() {
+        document.getElementById('screen-board').classList.remove('active');
+        document.getElementById('topNavbar').style.display = 'none';
+        document.getElementById('screen-conclusion').classList.add('active');
+        document.getElementById('finalScoreNum').innerText = currentScore;
+
+        const heading = document.getElementById('endHeading');
+        const summary = document.getElementById('endSummary');
+        
+        if (currentScore === 100) {
+            heading.innerText = "🏆 Perfect Score: Chief Marketing Officer";
+            summary.innerText = "Incredible! You scored a perfect 100/100! You fully master the strategic logic of Emotional Congruence.";
+            triggerConfetti();
+        } else if (currentScore >= 60) {
+            heading.innerText = "📊 Certified: Senior Brand Manager";
+            summary.innerText = "Good job! You passed the framework check, though some cognitive friction was felt along the journey.";
+        } else {
+            heading.innerText = "📈 Marketing Assistant";
+            summary.innerText = "Keep practicing. Aligning expressions with product utility is the key to unlocking consumer trust.";
+        }
+    }
+
+    function triggerConfetti() {
+        const colors = ['#004080', '#11CAA0', '#E74C3C', '#F1C40F', '#9B59B6', '#3498DB'];
+        const container = document.getElementById('gameWindow');
+        
+        confettiInterval = setInterval(() => {
+            const confetti = document.createElement('div');
+            confetti.classList.add('confetti');
+            
+            confetti.style.left = Math.random() * 100 + '%';
+            confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            confetti.style.width = Math.random() * 8 + 6 + 'px';
+            confetti.style.height = Math.random() * 12 + 6 + 'px';
+            confetti.style.animationDuration = Math.random() * 2 + 2 + 's';
+            
+            container.appendChild(confetti);
+            
+            setTimeout(() => {
+                confetti.remove();
+            }, 4000);
+        }, 60);
+    }
+
+    function restartSession() {
+        clearInterval(confettiInterval);
+        const remainingConfetti = document.querySelectorAll('.confetti');
+        remainingConfetti.forEach(c => c.remove());
+
+        currentStep = 0;
+        currentScore = 0;
+        document.getElementById('scoreNum').innerText = currentScore;
+        document.getElementById('screen-conclusion').classList.remove('active');
+        document.getElementById('screen-intro').classList.add('active');
+    }
+</script>
+
+</body>
+</html>
